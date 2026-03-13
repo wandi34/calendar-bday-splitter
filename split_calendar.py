@@ -18,9 +18,9 @@ def is_birthday_event(event):
         return False
     
     name = event.name.lower() if event.name else ""
-    birthday_keywords = ["birthday", "geburtstag", "bday", "b-day"]
+    birthday_keywords = ["birthday", "geburtstag", "bday", "b-day", "b.day", "Geburstag"]
     
-    return any(keyword in name for keyword in birthday_keywords)
+    return any(keyword.lower() in name.lower() for keyword in birthday_keywords)
 
 
 def split_calendar(input_file, bdays_file, personal_file):

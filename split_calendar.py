@@ -4,7 +4,8 @@ Script to split an iCalendar (.ics) file into two separate files:
 - bdays.ics: Contains all entries with birthday-related keywords in the name
 - personal.ics: Contains all other entries
 
-Birthday keywords: "birthday", "geburtstag", "bday", "b-day"
+Birthday keywords: "birthday", "geburtstag", "bday", "b-day", "b.day", "Geburstag"
+All birthday events will be standardized to use "Geburtstag" and have 🎂 emoji added.
 """
 
 import sys
@@ -36,6 +37,29 @@ def split_calendar(input_file, bdays_file, personal_file):
     # Iterate through all events and categorize them
     for event in calendar.events:
         if is_birthday_event(event):
+            # Standardize the event name to use "Geburtstag"
+            if event.name:
+                name_lower = event.name.lower()
+                # Replace all birthday keyword variations with "Geburtstag"
+                standardized_name = event.name
+                if "birthday" in name_lower:
+                    standardized_name = standardized_name.replace("birthday", "Geburtstag").replace("Birthday", "Geburtstag")
+                if "geburtstag" in name_lower:
+                    standardized_name = standardized_name.replace("geburtstag", "Geburtstag").replace("Geburtstag", "Geburtstag")
+                if "bday" in name_lower:
+                    standardized_name = standardized_name.replace("bday", "Geburtstag").replace("Bday", "Geburtstag").replace("BDAY", "Geburtstag")
+                if "b-day" in name_lower:
+                    standardized_name = standardized_name.replace("b-day", "Geburtstag").replace("B-Day", "Geburtstag").replace("B-DAY", "Geburtstag")
+                if "b.day" in name_lower:
+                    standardized_name = standardized_name.replace("b.day", "Geburtstag").replace("B.Day", "Geburtstag").replace("B.DAY", "Geburtstag")
+                if "geburstag" in name_lower:
+                    standardized_name = standardized_name.replace("Geburstag", "Geburtstag")
+                
+                event.name = standardized_name
+                
+                # Add birthday emoji to the event name
+                if not event.name.endswith('🎂'):
+                    event.name += ' 🎂'
             bdays_cal.events.add(event)
         else:
             personal_cal.events.add(event)
